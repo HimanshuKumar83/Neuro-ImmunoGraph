@@ -1,0 +1,15 @@
+# P0 / P1 pinned dependencies (Python 3.11+)
+requests==2.34.2
+pydantic==2.14.4
+pyyaml==6.0.4
+pandas==3.1.2
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.2
+neo4j==6.4.1
+pytest==9.2.0
+psutil==7.2.2
+
+# P2 (QA vector RAG baseline — install before Phase 7)
+# sentence-transformers
+# faiss-cpu

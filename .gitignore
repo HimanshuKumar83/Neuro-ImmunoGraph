@@ -1,0 +1,8 @@
+.env
+corpus.db
+runs/*.jsonl
+runs/**/*.jsonl
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/

@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-08T07:10:49+00:00",
+  "seed": 42,
+  "python_version": "3.11.9",
+  "os": "Windows-10-10.0.26300-SP0",
+  "cpu": {
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "logical_cores": 12,
+    "physical_cores": 10
+  },
+  "ram_gb": 15.68,
+  "neo4j_version": "not_checked",
+  "provider": "gemini",
+  "model_id": "gemini-2.5-flash",
+  "packages": {
+    "requests": "2.34.2",
+    "pydantic": "2.14.4",
+    "pyyaml": "6.0.4",
+    "pandas": "3.1.2",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2",
+    "neo4j": "6.4.1",
+    "pytest": "9.2.0",
+    "sentence-transformers": "not_installed",
+    "faiss-cpu": "not_installed",
+    "psutil": "7.2.2"
+  },
+  "git_commit": "uncommitted"
+}

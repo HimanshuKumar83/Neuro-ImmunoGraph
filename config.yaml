@@ -1,0 +1,29 @@
+# NeuroImmunoGraph Pilot Configuration
+seed: 42
+bootstrap_n: 1000
+top_k: 5
+
+paths:
+  db: corpus.db
+  gold_csv: gold_assertions.csv
+  aliases_yaml: data/aliases.yaml
+  runs_dir: runs
+  results_dir: results
+  ledger_csv: results/evidence_ledger.csv
+  environment_json: results/environment.json
+  qa_questions_csv: qa_questions.csv
+
+llm:
+  provider: gemini
+  model: gemini-2.5-flash
+  groq_model: llama-3.3-70b-versatile
+
+rag:
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  top_k: 5
+
+neo4j:
+  uri: bolt://localhost:7687
+  user: neo4j
+  database: neo4j
+  # Set NEO4J_PASSWORD in environment or .env (never in config.yaml)
