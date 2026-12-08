@@ -62,6 +62,7 @@ def test_freetext_parse_key_variants_and_unmappable_counts() -> None:
     assert a1["assay_platform"] == "other"
     assert a1["disease_phase"] == "not_reported"
     assert a1["comparator"] == "other"
+    assert a1["polarity"] == "unmapped"
     assert counts["predicate"] == 1
     assert counts["polarity"] == 1
     assert counts["sample_matrix"] == 1
@@ -96,7 +97,7 @@ def test_rule_based_extraction_and_qualifiers() -> None:
     abstract = (
         "SYNTHETIC: Serum NfL levels were elevated in RRMS patients compared with healthy controls using SIMOA. "
         "CSF IL-6 showed no significant difference in NMOSD during remission by ELISA. "
-        "Background: MS is a chronic inflammatory disease."
+        "Background: IL-6 and MS are studied in this field."
     )
     res = extract_rule_based(abstract, index)
     assert len(res) == 2

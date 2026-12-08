@@ -37,6 +37,9 @@ evidence_sentence (the exact sentence from the abstract supporting it, copied ve
 Rules: only findings reported by THIS study (not background knowledge); one assertion per result;
 use "not_reported" whenever the abstract does not state a context value - never guess or use outside knowledge;
 no_change only if the abstract states no significant difference; do not infer causation.
+disease_phase ONLY if the abstract explicitly states relapse, remission, acute, progressive, or stable for the measured group (RRMS/SPMS/PPMS are disease_subtype, NOT disease_phase; "newly diagnosed" is NOT a disease_subtype, use "not_reported").
+Healthy controls and other control groups belong in comparator, NEVER in object.
+If several sample types (e.g. CSF and serum) are measured and reported separately, emit one assertion per sample_matrix.
 If there are no findings, return {"assertions": []}."""
 
 FREETEXT_PROMPT = """Read this PubMed abstract about neuroimmunology. List the relationships it reports between
@@ -131,9 +134,24 @@ def main():
                    "split": a.split, "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                    "raw": raw}
             if a.mode == "schema":
-                rec["assertions"], rec["errors"] = parse_schema_mode(raw, abstract)
+                valid, errors = parse_schema_mode(raw, abstract)
+                first_pass_rejected = len(errors)
+                if errors:
+                    repair_user = (
+                        f"Title: {title}\n\nAbstract:\n{abstract}\n\n"
+                        f"Your previous JSON had validation errors:\n"
+                        + "\n".join(f"- {e}" for e in errors)
+                        + "\n\nFix ONLY the invalid fields using the exact allowed schema values and return the full corrected JSON object."
+                    )
+                    raw_retry = call_llm(a.provider, a.model, system, repair_user, key)
+                    valid_retry, errors_retry = parse_schema_mode(raw_retry, abstract)
+                    rec["raw_retry"] = raw_retry
+                    valid, errors = valid_retry, errors_retry
+                rec["assertions"], rec["errors"] = valid, errors
+                rec["first_pass_rejected"] = first_pass_rejected
+                rec["final_rejected"] = len(errors)
             f.write(json.dumps(rec, ensure_ascii=False) + "\n"); f.flush()
-            print(f"{pmid}: ok" + (f" ({len(rec['assertions'])} valid, {len(rec['errors'])} rejected)"
+            print(f"{pmid}: ok" + (f" ({len(rec['assertions'])} valid, first_rejected={rec['first_pass_rejected']}, final_rejected={rec['final_rejected']})"
                                   if a.mode == "schema" else ""))
             time.sleep(a.sleep)
     print(f"Saved to {out}")

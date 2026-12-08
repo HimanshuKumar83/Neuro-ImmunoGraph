@@ -16,6 +16,137 @@ entities:
       - BSF-2
       - B-cell stimulatory factor 2
 
+  IL-1beta:
+    type: Cytokine
+    preferred_name: Interleukin-1 beta
+    aliases:
+      - IL-1beta
+      - IL-1β
+      - IL1beta
+      - IL1β
+      - IL-1B
+      - IL1B
+      - interleukin-1 beta
+      - interleukin-1beta
+      - interleukin 1 beta
+
+  IL-2:
+    type: Cytokine
+    preferred_name: Interleukin-2
+    aliases:
+      - IL-2
+      - IL2
+      - interleukin-2
+      - interleukin 2
+
+  IL-4:
+    type: Cytokine
+    preferred_name: Interleukin-4
+    aliases:
+      - IL-4
+      - IL4
+      - interleukin-4
+      - interleukin 4
+
+  IL-10:
+    type: Cytokine
+    preferred_name: Interleukin-10
+    aliases:
+      - IL-10
+      - IL10
+      - interleukin-10
+      - interleukin 10
+
+  IL-12:
+    type: Cytokine
+    preferred_name: Interleukin-12
+    aliases:
+      - IL-12
+      - IL12
+      - interleukin-12
+      - interleukin 12
+
+  IL-13:
+    type: Cytokine
+    preferred_name: Interleukin-13
+    aliases:
+      - IL-13
+      - IL13
+      - interleukin-13
+      - interleukin 13
+
+  IL-15:
+    type: Cytokine
+    preferred_name: Interleukin-15
+    aliases:
+      - IL-15
+      - IL15
+      - interleukin-15
+      - interleukin 15
+
+  IL-23:
+    type: Cytokine
+    preferred_name: Interleukin-23
+    aliases:
+      - IL-23
+      - IL23
+      - interleukin-23
+      - interleukin 23
+
+  IFN-gamma:
+    type: Cytokine
+    preferred_name: Interferon-gamma
+    aliases:
+      - IFN-gamma
+      - IFN-γ
+      - IFNgamma
+      - IFNγ
+      - interferon-gamma
+      - interferon gamma
+
+  TGF-beta:
+    type: Cytokine
+    preferred_name: Transforming growth factor-beta
+    aliases:
+      - TGF-beta
+      - TGF-β
+      - TGFbeta
+      - TGFβ
+      - transforming growth factor-beta
+      - transforming growth factor beta
+
+  CCL2:
+    type: Cytokine
+    preferred_name: C-C motif chemokine ligand 2
+    aliases:
+      - CCL2
+      - CCL-2
+      - MCP-1
+      - MCP1
+      - monocyte chemoattractant protein-1
+      - monocyte chemoattractant protein 1
+
+  CXCL8:
+    type: Cytokine
+    preferred_name: C-X-C motif chemokine ligand 8
+    aliases:
+      - CXCL8
+      - CXCL-8
+      - IL-8
+      - IL8
+      - interleukin-8
+      - interleukin 8
+
+  BAFF:
+    type: Cytokine
+    preferred_name: B-cell activating factor
+    aliases:
+      - BAFF
+      - B-cell activating factor
+      - B cell activating factor
+      - BLyS
+      - TNFSF13B
+
   IL-17A:
     type: Cytokine
     preferred_name: Interleukin-17A
@@ -89,7 +220,20 @@ entities:
       - GFAP
       - sGFAP
       - cGFAP
+      - st-GFAP
+      - stool GFAP
+      - stool Glial Fibrillary Acidic Protein
       - glial fibrillary acidic protein
+
+  autotaxin:
+    type: Biomarker
+    preferred_name: Autotaxin
+    aliases:
+      - autotaxin
+      - autotaxin activity
+      - ATX
+      - ATX activity
+      - ENPP2
 
   S100B:
     type: Biomarker

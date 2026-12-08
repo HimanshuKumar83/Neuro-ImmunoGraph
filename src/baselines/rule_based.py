@@ -10,7 +10,7 @@ Extraction rules and regex patterns:
    one disease alias (``Disease``), emit a ``LEVEL_CHANGE_IN`` assertion for each
    ``(analyte, disease)`` pair in that sentence (deduplicated per sentence).
    Matching uses word boundaries over ``canonicalize_surface`` tokens.
-3. **Polarity cues** (checked in order; default ``no_change`` if none match):
+3. **Polarity cues** (if no polarity cue matches, **do not emit an assertion** for that sentence):
    - ``no_change``: ``\\b(no significant difference|no difference|unchanged|did not differ|not significantly different)\\b``
    - ``increased``: ``\\b(elevated|increased|increase|higher|upregulated|up-regulated|raised)\\b``
    - ``decreased``: ``\\b(decreased|decrease|lower|reduced|downregulated|down-regulated|diminished)\\b``
@@ -70,7 +70,7 @@ _COMPARATOR_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 _SUBTYPE_RE = re.compile(r"\b(RRMS|SPMS|PPMS|AQP4\+|AQP4-positive|MOG\+)\b")
 
 
-def _first_match(patterns: tuple[tuple[str, re.Pattern[str]], ...], text: str, default: str) -> str:
+def _first_match(patterns: tuple[tuple[str, re.Pattern[str]], ...], text: str, default: Optional[str]) -> Optional[str]:
     for label, pat in patterns:
         if pat.search(text):
             return label
@@ -108,7 +108,9 @@ def extract_rule_based(abstract_text: str, index: AliasIndex) -> list[dict[str, 
         if not found_analytes or not found_diseases:
             continue
 
-        polarity = _first_match(_POLARITY_PATTERNS, sent, "no_change")
+        polarity = _first_match(_POLARITY_PATTERNS, sent, None)
+        if polarity is None:
+            continue
         matrix = _first_match(_MATRIX_PATTERNS, sent, "not_reported")
         assay = _first_match(_ASSAY_PATTERNS, sent, "not_reported")
         phase = _first_match(_PHASE_PATTERNS, sent, "not_reported")

@@ -15,7 +15,7 @@ judge fairness against the schema-constrained extractor:
    - ``object``: ``object``, ``entity2``, ``entity_2``, ``disease``, ``treatment``, ``cell_type``, ``target``, ``condition``, ``outcome``
    - ``object_type``: ``object_type``, ``entity2_type``, ``type2``, ``target_type``
    - ``predicate``: ``predicate``, ``relationship``, ``relation``, ``rel``, ``interaction``
-   - ``polarity``: ``polarity``, ``direction``, ``change``, ``level_change``, ``trend``, ``effect``
+   - ``polarity``: ``polarity``, ``direction``, ``change``, ``level_change``, ``level``, ``trend``, ``effect``
    - ``comparator``: ``comparator``, ``compared_with``, ``control``, ``reference_group``, ``comparison``
    - ``sample_matrix``: ``sample_matrix``, ``sample_type``, ``matrix``, ``sample``, ``specimen``, ``biofluid``
    - ``assay_platform``: ``assay_platform``, ``assay``, ``platform``, ``method``, ``technique``
@@ -37,7 +37,7 @@ judge fairness against the schema-constrained extractor:
      - ``positive``: ``positive``, ``positively``, ``worse``, ``risk``
      - ``negative``: ``negative``, ``negatively``, ``protective``
      - ``none``: ``none``, ``neutral``, ``not applicable``, ``n/a``
-     - unmappable: counted in ``unmappable_counts["polarity"]``, defaults to ``no_change`` (or ``none`` for ``SECRETED_BY`` / ``ASSOCIATED_WITH_OUTCOME``).
+     - unmappable: counted in ``unmappable_counts["polarity"]``, maps to ``"unmapped"`` (never defaults to ``no_change``; counts as incorrect in evaluation).
    - ``comparator``:
      - ``healthy_controls``: ``healthy``, ``hc``, ``normal control``, ``control subject``
      - ``other_disease_controls``: ``other disease``, ``non-inflammatory``, ``ond``, ``other neurological``
@@ -78,7 +78,7 @@ KEY_ALIASES: dict[str, tuple[str, ...]] = {
     "object": ("object", "entity2", "entity_2", "disease", "treatment", "cell_type", "target", "condition", "outcome"),
     "object_type": ("object_type", "entity2_type", "type2", "target_type"),
     "predicate": ("predicate", "relationship", "relation", "rel", "interaction"),
-    "polarity": ("polarity", "direction", "change", "level_change", "trend", "effect"),
+    "polarity": ("polarity", "direction", "change", "level_change", "level", "trend", "effect"),
     "comparator": ("comparator", "compared_with", "control", "reference_group", "comparison"),
     "sample_matrix": ("sample_matrix", "sample_type", "matrix", "sample", "specimen", "biofluid"),
     "assay_platform": ("assay_platform", "assay", "platform", "method", "technique"),
@@ -87,7 +87,7 @@ KEY_ALIASES: dict[str, tuple[str, ...]] = {
     "evidence_sentence": ("evidence_sentence", "evidence", "sentence", "supporting_sentence", "quote", "text"),
 }
 
-_EMPTY_TOKENS = {"", "none", "null", "na", "n/a", "not reported", "not_reported", "unknown", "unspecified", "not stated"}
+_EMPTY_TOKENS = {"", "none", "null", "na", "n/a", "not reported", "not_reported", "not specified", "unknown", "unspecified", "not stated"}
 
 
 def _norm_key(k: str) -> str:
@@ -141,9 +141,7 @@ def _map_polarity(raw_pol: str, predicate: str, counts: Counter[str]) -> str:
         return "none"
 
     counts["polarity"] += 1
-    if predicate in ("SECRETED_BY", "ASSOCIATED_WITH_OUTCOME"):
-        return "none"
-    return "no_change"
+    return "unmapped"
 
 
 def _map_comparator(raw_val: str, counts: Counter[str]) -> str:
