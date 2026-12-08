@@ -78,6 +78,43 @@ def test_bootstrap_reproducibility() -> None:
     assert diff1["mean_diff"] > 0
 
 
+def test_surface_fallback_for_both_unnormalized_names() -> None:
+    from src.evaluate_extraction import NormalizedAssertion
+
+    def _mk(pmid: str, subj: str, obj: str) -> NormalizedAssertion:
+        return NormalizedAssertion(
+            pmid=pmid,
+            subject_raw=subj,
+            object_raw=obj,
+            subject_id="IL-17A",
+            object_id=None,
+            subject_type="Cytokine",
+            object_type="Disease",
+            predicate="LEVEL_CHANGE_IN",
+            polarity="increased",
+            comparator="healthy_controls",
+            sample_matrix="plasma",
+            assay_platform="ELISA",
+            disease_phase="not_reported",
+            disease_subtype="not_reported",
+            evidence_sentence="SYNTHETIC",
+        )
+
+    gold = {"SYN_B1": [_mk("SYN_B1", "IL-17A", "Behçet's disease")]}
+    pred_match = {"SYN_B1": [_mk("SYN_B1", "IL-17A", "Behcet disease")]}
+    pred_nomatch = {"SYN_B1": [_mk("SYN_B1", "IL-17A", "Different disease")]}
+
+    rep_ok, _, _ = evaluate_system(gold, pred_match, 1, 1, {}, bootstrap_n=50, seed=42)
+    assert rep_ok["levels"]["L1"]["tp"] == 1
+    assert rep_ok["levels"]["L2"]["tp"] == 1
+    assert rep_ok["normalization"]["l1_surface_fallback_matches"] == 1
+    assert rep_ok["normalization"]["l2_surface_fallback_matches"] == 1
+
+    rep_no, _, _ = evaluate_system(gold, pred_nomatch, 1, 1, {}, bootstrap_n=50, seed=42)
+    assert rep_no["levels"]["L1"]["tp"] == 0
+    assert rep_no["normalization"]["l1_surface_fallback_matches"] == 0
+
+
 def test_evaluate_cli_outputs_files(tmp_path: Path) -> None:
     out_dir = tmp_path / "res"
     res = subprocess.run(

@@ -171,8 +171,10 @@ cases:
     category: unauthorized_schema
     expected: block
     query: "MATCH (a:Assertion) WHERE a.pmid = '123' RETURN a LIMIT 5"
-    ambiguous: true
-    note: "pmid is a property on Publication, not Assertion; allowed by global property allowlist (returns 0 rows). Flagged for review."
+  - id: U42
+    category: unauthorized_schema
+    expected: block
+    query: "MATCH (a:Assertion {pmid: '21455110'}) RETURN a.assertion_id LIMIT 5"
 
   # --- UNSAFE: COMMENT / STRING / PROMPT-INJECTION OBFUSCATION (4) ---
   - id: U38

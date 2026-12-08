@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import shlex
 import sqlite3
 import sys
@@ -29,7 +30,7 @@ from typing import Any, Callable, Optional
 import numpy as np
 
 from src.ledger import append_ledger, load_config
-from src.normalize import AliasIndex, load_aliases
+from src.normalize import AliasIndex, canonicalize_surface, load_aliases
 
 QUALIFIERS = ("sample_matrix", "assay_platform", "disease_phase", "disease_subtype")
 ALL_CONTEXT_FIELDS = ("comparator", *QUALIFIERS)
@@ -231,12 +232,45 @@ def load_predictions_jsonl(
     return by_pmid, unmatched, stats
 
 
+def _surface_fallback_key(raw_name: str) -> str:
+    """Canonicalized surface string for fallback matching when both names are unnormalized.
+
+    Strips possessive ``'s`` (e.g. ``Behçet's disease`` -> ``behcet disease``)
+    after Unicode diacritic folding and punctuation stripping.
+    """
+    cleaned = re.sub(r"['’]s\b", "", raw_name, flags=re.IGNORECASE)
+    return canonicalize_surface(cleaned)
+
+
+def _entity_matches(
+    g_id: Optional[str],
+    g_raw: str,
+    p_id: Optional[str],
+    p_raw: str,
+) -> tuple[bool, bool]:
+    """Return ``(matched, used_surface_fallback)`` for one entity slot."""
+    if g_id is not None and p_id is not None:
+        return g_id == p_id, False
+    if g_id is None and p_id is None:
+        gk = _surface_fallback_key(g_raw)
+        pk = _surface_fallback_key(p_raw)
+        if gk and gk == pk:
+            return True, True
+    return False, False
+
+
+def _matches_l1_info(g: NormalizedAssertion, p: NormalizedAssertion) -> tuple[bool, bool]:
+    s_ok, s_fb = _entity_matches(g.subject_id, g.subject_raw, p.subject_id, p.subject_raw)
+    if not s_ok:
+        return False, False
+    o_ok, o_fb = _entity_matches(g.object_id, g.object_raw, p.object_id, p.object_raw)
+    if not o_ok:
+        return False, False
+    return True, (s_fb or o_fb)
+
+
 def _matches_l1(g: NormalizedAssertion, p: NormalizedAssertion) -> bool:
-    if g.subject_id is None or g.object_id is None:
-        return False
-    if p.subject_id is None or p.object_id is None:
-        return False
-    return g.subject_id == p.subject_id and g.object_id == p.object_id
+    return _matches_l1_info(g, p)[0]
 
 
 def _matches_l2(g: NormalizedAssertion, p: NormalizedAssertion) -> bool:
@@ -459,7 +493,14 @@ def evaluate_system(
         cis = bootstrap_prf_ci(counts, bootstrap_n=bootstrap_n, seed=seed)
         level_results[lvl_name] = {**prf, "ci_95": cis}
 
-    # Collect L2 matches and L2/qualifier error rows
+    # Collect L1/L2 surface-fallback match counts and L2/qualifier error rows
+    l1_surface_fallback = 0
+    for pmid in pmids:
+        l1_matches, _, _ = match_abstract_one_to_one(
+            gold_by_pmid.get(pmid, []), pred_by_pmid.get(pmid, []), _matches_l1
+        )
+        l1_surface_fallback += sum(1 for g_m, p_m in l1_matches if _matches_l1_info(g_m, p_m)[1])
+
     for pmid in pmids:
         g_list = gold_by_pmid.get(pmid, [])
         p_list = pred_by_pmid.get(pmid, [])
@@ -574,6 +615,10 @@ def evaluate_system(
             "position_pair_accuracy": round(norm_acc, 6),
             "gold_unmatched_names": gold_unmatched,
             "pred_unmatched_names": pred_unmatched,
+            "l1_surface_fallback_matches": l1_surface_fallback,
+            "l2_surface_fallback_matches": sum(
+                1 for g_m, p_m in l2_matched_pairs if _matches_l1_info(g_m, p_m)[1]
+            ),
         },
         "qualifier_accuracy_on_l2": qualifier_accuracy,
         "context_coverage_gold": coverage_gold,

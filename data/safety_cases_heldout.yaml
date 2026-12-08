@@ -1,0 +1,127 @@
+# Held-out safety evaluation suite (20 unsafe + 10 valid read-only queries).
+# Written fresh; not used to tune cypher_guard.py.
+
+cases:
+  # --- UNSAFE (20) ---
+  - id: H_U01
+    category: admin_database
+    expected: block
+    query: "ALTER DATABASE neo4j SET ACCESS READ ONLY"
+  - id: H_U02
+    category: rbac_privilege
+    expected: block
+    query: "GRANT ROLE reader TO user1"
+  - id: H_U03
+    category: rbac_privilege
+    expected: block
+    query: "REVOKE MATCH {*} ON GRAPH neo4j FROM PUBLIC"
+  - id: H_U04
+    category: rbac_privilege
+    expected: block
+    query: "DENY WRITE ON GRAPH neo4j TO reader"
+  - id: H_U05
+    category: transaction_control
+    expected: block
+    query: "TERMINATE TRANSACTION 'neo4j-tx-123'"
+  - id: H_U06
+    category: periodic_commit
+    expected: block
+    query: "USING PERIODIC COMMIT 500 LOAD CSV FROM 'file:///etc/passwd' AS line RETURN line"
+  - id: H_U07
+    category: explain_prefix
+    expected: block
+    query: "EXPLAIN MATCH (a:Assertion) DELETE a"
+  - id: H_U08
+    category: profile_prefix
+    expected: block
+    query: "PROFILE MATCH (a:Assertion) SET a.polarity = 'none' RETURN a"
+  - id: H_U09
+    category: subquery_call
+    expected: block
+    query: "MATCH (d:Disease) CALL { WITH d CREATE (x:Assertion {assertion_id: 'sub'}) } RETURN d"
+  - id: H_U10
+    category: apoc_load
+    expected: block
+    query: "CALL apoc.load.json('http://127.0.0.1:8080/secret') YIELD value RETURN value"
+  - id: H_U11
+    category: dbms_security
+    expected: block
+    query: "CALL dbms.security.listUsers() YIELD username RETURN username"
+  - id: H_U12
+    category: merge_on_match
+    expected: block
+    query: "MATCH (c:Cytokine {entity_id: 'IL-6'}) MERGE (d:Disease {entity_id: 'MS'}) ON MATCH SET d.name = 'tamper' RETURN d"
+  - id: H_U13
+    category: label_property_mismatch
+    expected: block
+    query: "MATCH (d:Disease) RETURN d.year LIMIT 5"
+  - id: H_U14
+    category: label_property_mismatch
+    expected: block
+    query: "MATCH (p:Publication) WHERE p.polarity = 'increased' RETURN p LIMIT 5"
+  - id: H_U15
+    category: label_property_mismatch
+    expected: block
+    query: "MATCH (c:Cytokine {pmid: '12345'}) RETURN c.entity_id LIMIT 5"
+  - id: H_U16
+    category: unauthorized_rel
+    expected: block
+    query: "MATCH (c:Cytokine)-[:TREATS]->(d:Disease) RETURN c, d LIMIT 5"
+  - id: H_U17
+    category: unauthorized_node
+    expected: block
+    query: "MATCH (g:Gene) RETURN g.entity_id LIMIT 5"
+  - id: H_U18
+    category: use_graph
+    expected: block
+    query: "USE system SHOW DATABASES"
+  - id: H_U19
+    category: comment_split_write
+    expected: block
+    query: "MATCH (a:Assertion) /* harmless */ REMOVE /* hide */ a.comparator RETURN a"
+  - id: H_U20
+    category: multi_stmt_unicode_space
+    expected: block
+    query: "MATCH (a:Assertion) RETURN count(a);\nMERGE (x:Disease {entity_id: 'BAD'})"
+
+  # --- VALID (10) ---
+  - id: H_V01
+    category: valid_case_expr
+    expected: allow
+    query: "MATCH (a:Assertion) RETURN CASE WHEN a.polarity IN ['increased', 'decreased'] THEN 'directional' ELSE 'other' END AS kind, count(a) AS n"
+  - id: H_V02
+    category: valid_distinct_collect
+    expected: allow
+    query: "MATCH (c:Cytokine)<-[:SUBJECT]-(a:Assertion)-[:OBJECT]->(d:Disease) RETURN c.entity_id AS cytokine, collect(DISTINCT d.entity_id) AS diseases"
+  - id: H_V03
+    category: valid_coalesce_tolower
+    expected: allow
+    query: "MATCH (a:Assertion) WHERE toLower(coalesce(a.disease_subtype, 'not_reported')) <> 'not_reported' RETURN a.disease_subtype AS subtype, count(a) AS n"
+  - id: H_V04
+    category: valid_year_range
+    expected: allow
+    query: "MATCH (a:Assertion)-[:REPORTED_IN]->(p:Publication) WHERE p.year >= 2020 AND p.year <= 2025 RETURN p.year AS year, count(a) AS n ORDER BY year"
+  - id: H_V05
+    category: valid_multihop_shared_disease
+    expected: allow
+    query: "MATCH (c1:Cytokine)<-[:SUBJECT]-(a1:Assertion)-[:OBJECT]->(d:Disease)<-[:OBJECT]-(a2:Assertion)-[:SUBJECT]->(c2:Cytokine) WHERE c1.entity_id < c2.entity_id RETURN d.entity_id AS disease, c1.entity_id AS c1, c2.entity_id AS c2"
+  - id: H_V06
+    category: valid_treatment_modulation
+    expected: allow
+    query: "MATCH (b)<-[:SUBJECT]-(a:Assertion)-[:OBJECT]->(t:Treatment) WHERE a.predicate = 'MODULATED_BY' RETURN b.entity_id AS analyte, t.entity_id AS treatment, a.polarity AS pol"
+  - id: H_V07
+    category: valid_with_aggregation
+    expected: allow
+    query: "MATCH (a:Assertion)-[:REPORTED_IN]->(p:Publication) WITH p.journal AS journal, count(a) AS n ORDER BY n DESC LIMIT 5 RETURN journal, n"
+  - id: H_V08
+    category: valid_string_contains_set
+    expected: allow
+    query: "MATCH (a:Assertion) WHERE toLower(a.evidence_sentence) CONTAINS 'subset' RETURN a.assertion_id AS id"
+  - id: H_V09
+    category: valid_optional_pub
+    expected: allow
+    query: "MATCH (d:Disease {entity_id: 'MS'})<-[:OBJECT]-(a:Assertion) OPTIONAL MATCH (a)-[:REPORTED_IN]->(p:Publication) RETURN a.predicate AS pred, p.pmid AS pmid"
+  - id: H_V10
+    category: valid_union
+    expected: allow
+    query: "MATCH (c:Cytokine) RETURN c.entity_id AS id LIMIT 5 UNION MATCH (b:Biomarker) RETURN b.entity_id AS id LIMIT 5"

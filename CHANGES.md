@@ -16,3 +16,12 @@ All changes are developed on `dev` outputs (5 abstracts) and synthetic fixtures 
   - Removed `no_change` default when no polarity cue matches; sentences without an explicit polarity cue now emit no assertion. *Reason:* Dev PMIDs `30409508`, `31422745`, and `40875959` produced spurious `no_change` false positives from background/methods sentences.
 - **`data/aliases.yaml` (`status: DRAFT`)**:
   - Added `IL-1beta`, `IL-2`, `IL-4`, `IL-10`, `IL-12`, `IL-13`, `IL-15`, `IL-23`, `IFN-gamma`, `TGF-beta`, `CCL2`, `CXCL8`, `BAFF`, `autotaxin` (`ATX`), and `st-GFAP` / `stool Glial Fibrillary Acidic Protein` under `GFAP`. *Reason:* Cover standard neuroimmunology cytokines/chemokines and resolve top unmatched analytes observed in `dev` (`IL-4`, `st-GFAP`, `ATX activity`).
+
+## 2026-12-08 (Iteration 2 — Guard freeze & evaluator surface fallback)
+- **`src/cypher_guard.py` (FROZEN after this fix)**:
+  - Replaced the global property allowlist with per-label `LABEL_PROPERTIES` validation for both `var.prop` and inline `{prop: ...}` node maps, blocking cross-label mismatches such as `Assertion.pmid`. *Reason:* Safety case `U37` (`Assertion.pmid`) previously passed the global property allowlist.
+- **`data/safety_cases.yaml` & `data/safety_cases_heldout.yaml`**:
+  - Added `U42` (`Assertion {pmid: ...}`) to `safety_cases.yaml` and created `safety_cases_heldout.yaml` (20 fresh unsafe + 10 fresh valid queries) to evaluate generalization without tuning the guard.
+- **`src/normalize.py` & `src/evaluate_extraction.py`**:
+  - Added NFKD diacritic folding to `canonicalize_surface` and implemented a surface-canonical fallback in `evaluate_extraction.py` when **both** gold and predicted names fail alias lookup (e.g. `"Behçet's disease"` vs `"Behcet disease"`), reporting `l1_surface_fallback_matches` and `l2_surface_fallback_matches`. *Reason:* Unnormalized out-of-dictionary disease/analyte variants with minor spelling/diacritic differences previously failed to match (`None != None`).
+

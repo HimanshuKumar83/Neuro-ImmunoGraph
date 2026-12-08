@@ -49,6 +49,9 @@ def canonicalize_surface(text: str) -> str:
     s = unicodedata.normalize("NFKC", str(text))
     for greek, word in GREEK_MAP.items():
         s = s.replace(greek, f" {word} ")
+    # Fold diacritics (e.g. ç -> c) after Greek-letter expansion
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
     s = s.replace("-", " ").replace("_", " ")
     s = _PUNCT_RE.sub(" ", s)
     s = _SPACE_RE.sub(" ", s).strip().lower()

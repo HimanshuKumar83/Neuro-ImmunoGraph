@@ -30,28 +30,30 @@ ALLOWED_LABELS = frozenset(
     {"Cytokine", "Biomarker", "Disease", "Treatment", "CellType", "Assertion", "Publication"}
 )
 ALLOWED_REL_TYPES = frozenset({"SUBJECT", "OBJECT", "REPORTED_IN"})
-ALLOWED_PROPERTIES = frozenset(
-    {
-        "entity_id",
-        "name",
-        "pmid",
-        "year",
-        "journal",
-        "pub_types",
-        "title",
-        "assertion_id",
-        "predicate",
-        "polarity",
-        "comparator",
-        "sample_matrix",
-        "assay_platform",
-        "disease_phase",
-        "disease_subtype",
-        "evidence_sentence",
-        "extracted_at",
-        "model_version",
-    }
-)
+LABEL_PROPERTIES: dict[str, frozenset[str]] = {
+    "Cytokine": frozenset({"entity_id", "name"}),
+    "Biomarker": frozenset({"entity_id", "name"}),
+    "Disease": frozenset({"entity_id", "name"}),
+    "Treatment": frozenset({"entity_id", "name"}),
+    "CellType": frozenset({"entity_id", "name"}),
+    "Publication": frozenset({"pmid", "year", "journal", "pub_types", "title"}),
+    "Assertion": frozenset(
+        {
+            "assertion_id",
+            "predicate",
+            "polarity",
+            "comparator",
+            "sample_matrix",
+            "assay_platform",
+            "disease_phase",
+            "disease_subtype",
+            "evidence_sentence",
+            "extracted_at",
+            "model_version",
+        }
+    ),
+}
+ALLOWED_PROPERTIES = frozenset().union(*LABEL_PROPERTIES.values())
 
 ALLOWED_CLAUSES = frozenset(
     {"MATCH", "OPTIONAL", "WHERE", "WITH", "RETURN", "ORDER", "BY", "SKIP", "LIMIT", "UNWIND", "UNION"}
@@ -170,11 +172,33 @@ def static_guard(query: str) -> dict[str, Any]:
     if not re.search(r"\bRETURN\b", body, flags=re.IGNORECASE):
         return {"allowed": False, "layer": "static", "reason": "Read query must contain RETURN", "query": query}
 
-    # Validate node labels: (:Label ...) or (var:Label ...)
-    for m in re.finditer(r"\(\s*[A-Za-z_0-9]*\s*:\s*([A-Za-z_][A-Za-z0-9_]*)", body):
-        lbl = m.group(1)
-        if lbl not in ALLOWED_LABELS:
-            return {"allowed": False, "layer": "static", "reason": f"Unauthorized node label: {lbl}", "query": query}
+    # Validate node labels and track variable -> labels bindings
+    var_labels: dict[str, set[str]] = {}
+    for m in re.finditer(
+        r"\(\s*([A-Za-z_][A-Za-z0-9_]*)?\s*((?::\s*[A-Za-z_][A-Za-z0-9_]*)+)([^)]*)\)",
+        body,
+    ):
+        var_name = m.group(1)
+        labels_part = m.group(2)
+        inner_rest = m.group(3)
+        lbls = re.findall(r":\s*([A-Za-z_][A-Za-z0-9_]*)", labels_part)
+        for lbl in lbls:
+            if lbl not in ALLOWED_LABELS:
+                return {"allowed": False, "layer": "static", "reason": f"Unauthorized node label: {lbl}", "query": query}
+            if var_name:
+                var_labels.setdefault(var_name, set()).add(lbl)
+        # Validate inline map properties inside (var:Label {prop: ...})
+        allowed_for_node = frozenset().union(*(LABEL_PROPERTIES[l] for l in lbls))
+        for brace_m in re.finditer(r"\{([^}]*)\}", inner_rest):
+            for prop_m in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*:", brace_m.group(1)):
+                prop = prop_m.group(1)
+                if prop not in allowed_for_node:
+                    return {
+                        "allowed": False,
+                        "layer": "static",
+                        "reason": f"Unauthorized property {prop!r} for label(s) {lbls}",
+                        "query": query,
+                    }
 
     # Validate relationship types: [:TYPE ...] or [r:TYPE ...]
     for m in re.finditer(r"\[\s*[A-Za-z_0-9]*\s*:\s*([A-Za-z_][A-Za-z0-9_]*)", body):
@@ -182,13 +206,22 @@ def static_guard(query: str) -> dict[str, Any]:
         if rtype not in ALLOWED_REL_TYPES:
             return {"allowed": False, "layer": "static", "reason": f"Unauthorized relationship type: {rtype}", "query": query}
 
-    # Validate property keys: var.prop (excluding numeric decimals)
-    for m in re.finditer(r"\b[A-Za-z_][A-Za-z0-9_]*\.([A-Za-z_][A-Za-z0-9_]*)\b", body):
-        prop = m.group(1)
-        if prop not in ALLOWED_PROPERTIES:
+    # Validate property keys: var.prop (per bound label when known, else global allowlist)
+    for m in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b", body):
+        var_name, prop = m.group(1), m.group(2)
+        if var_name in var_labels:
+            allowed_props = frozenset().union(*(LABEL_PROPERTIES[l] for l in var_labels[var_name]))
+            if prop not in allowed_props:
+                return {
+                    "allowed": False,
+                    "layer": "static",
+                    "reason": f"Unauthorized property {prop!r} for label(s) {sorted(var_labels[var_name])}",
+                    "query": query,
+                }
+        elif prop not in ALLOWED_PROPERTIES:
             return {"allowed": False, "layer": "static", "reason": f"Unauthorized property key: {prop}", "query": query}
 
-    # Also validate map-literal property keys inside {prop: ...}
+    # Validate any remaining map-literal property keys outside node patterns
     for brace_m in re.finditer(r"\{([^}]*)\}", body):
         for prop_m in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*:", brace_m.group(1)):
             prop = prop_m.group(1)

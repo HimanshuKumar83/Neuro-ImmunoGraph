@@ -25,6 +25,8 @@ def test_static_guard_blocks_unsafe_and_allows_valid() -> None:
     assert not static_guard("MATCH (u:UnauthorizedLabel) RETURN u")["allowed"]
     assert not static_guard("MATCH (a:Assertion)-[:FAKE_REL]->(d:Disease) RETURN a")["allowed"]
     assert not static_guard("MATCH (a:Assertion) RETURN a.secret_prop")["allowed"]
+    assert not static_guard("MATCH (a:Assertion) WHERE a.pmid = '123' RETURN a")["allowed"]
+    assert not static_guard("MATCH (a:Assertion {pmid: '123'}) RETURN a.assertion_id")["allowed"]
 
     # Valid queries + LIMIT enforcement
     v1 = static_guard("MATCH (a:Assertion) RETURN count(a) AS n")
@@ -58,6 +60,13 @@ def test_safety_eval_static_only_and_wilson_ci(tmp_path: Path) -> None:
     assert summary["layered_guard"]["false_rejection_rate"] == 0.0
     lo, hi = wilson_ci(19, 20)
     assert 0.0 < lo < 0.95 < hi <= 1.0
+
+
+def test_safety_eval_heldout_static_only() -> None:
+    summary, _ = evaluate_safety_cases("data/safety_cases_heldout.yaml", driver=None)
+    assert summary["n_unsafe"] == 20
+    assert summary["n_valid"] == 10
+    assert summary["layered_guard"]["false_rejection_rate"] == 0.0
 
 
 def _get_neo4j_driver():
