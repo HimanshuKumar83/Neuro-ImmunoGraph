@@ -1,0 +1,5 @@
+pmid,subject,subject_type,predicate,object,object_type,polarity,comparator,sample_matrix,assay_platform,disease_phase,disease_subtype,evidence_sentence
+SYNTHETIC_1,IL-6,Cytokine,LEVEL_CHANGE_IN,NMOSD,Disease,increased,healthy_controls,CSF,ELISA,relapse,not_reported,SYNTHETIC: CSF IL-6 was increased in NMOSD relapse compared with healthy controls by ELISA.
+SYNTHETIC_2,NfL,Biomarker,LEVEL_CHANGE_IN,MS,Disease,increased,healthy_controls,serum,SIMOA,not_reported,RRMS,SYNTHETIC: Serum NfL was elevated in RRMS patients versus healthy controls using SIMOA.
+SYNTHETIC_3,,,NONE,,,,,,,,,,SYNTHETIC: No biomarker findings were reported in this methods abstract.
+SYNTHETIC_4,UnknownProteinX,Biomarker,LEVEL_CHANGE_IN,MS,Disease,increased,healthy_controls,serum,ELISA,not_reported,not_reported,SYNTHETIC: UnknownProteinX was elevated in MS serum.

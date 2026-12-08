@@ -1,0 +1,293 @@
+status: DRAFT
+version: "0.1"
+note: "Drafted from public naming conventions. Must be reviewed by human and frozen before test-set evaluation."
+
+entities:
+  # --- Cytokines & Chemokines ---
+  IL-6:
+    type: Cytokine
+    preferred_name: Interleukin-6
+    aliases:
+      - IL-6
+      - IL6
+      - interleukin-6
+      - interleukin 6
+      - IL 6
+      - BSF-2
+      - B-cell stimulatory factor 2
+
+  IL-17A:
+    type: Cytokine
+    preferred_name: Interleukin-17A
+    aliases:
+      - IL-17A
+      - IL17A
+      - IL-17
+      - IL17
+      - interleukin-17A
+      - interleukin 17A
+      - interleukin-17
+      - interleukin 17
+      - CTLA-8
+
+  TNF-alpha:
+    type: Cytokine
+    preferred_name: Tumor necrosis factor-alpha
+    aliases:
+      - TNF-alpha
+      - TNFalpha
+      - TNF-α
+      - TNFα
+      - TNF alpha
+      - TNF
+      - tumor necrosis factor-alpha
+      - tumor necrosis factor alpha
+      - tumour necrosis factor-alpha
+      - tumour necrosis factor alpha
+
+  CXCL13:
+    type: Cytokine
+    preferred_name: C-X-C motif chemokine ligand 13
+    aliases:
+      - CXCL13
+      - CXCL-13
+      - BLC
+      - BCA-1
+      - B lymphocyte chemoattractant
+      - C-X-C motif chemokine ligand 13
+
+  CXCL10:
+    type: Cytokine
+    preferred_name: C-X-C motif chemokine ligand 10
+    aliases:
+      - CXCL10
+      - CXCL-10
+      - IP-10
+      - IP10
+      - interferon gamma-induced protein 10
+      - C-X-C motif chemokine ligand 10
+
+  # --- Biomarkers ---
+  NfL:
+    type: Biomarker
+    preferred_name: Neurofilament light chain
+    aliases:
+      - NfL
+      - NFL
+      - sNfL
+      - cNfL
+      - neurofilament light
+      - neurofilament light chain
+      - neurofilament-light chain
+      - NEFL
+      - NF-L
+
+  GFAP:
+    type: Biomarker
+    preferred_name: Glial fibrillary acidic protein
+    aliases:
+      - GFAP
+      - sGFAP
+      - cGFAP
+      - glial fibrillary acidic protein
+
+  S100B:
+    type: Biomarker
+    preferred_name: S100 calcium-binding protein B
+    aliases:
+      - S100B
+      - S100-B
+      - S100beta
+      - S100-beta
+      - S100β
+      - S100 calcium-binding protein B
+      - S100 protein B
+
+  AQP4-IgG:
+    type: Biomarker
+    preferred_name: Aquaporin-4 IgG autoantibody
+    aliases:
+      - AQP4-IgG
+      - AQP4 IgG
+      - anti-AQP4
+      - anti-aquaporin-4
+      - anti-aquaporin-4 antibody
+      - anti-aquaporin-4 IgG
+      - aquaporin-4 antibody
+      - aquaporin-4 IgG
+      - NMO-IgG
+      - AQP4-Ab
+
+  MOG-IgG:
+    type: Biomarker
+    preferred_name: Myelin oligodendrocyte glycoprotein IgG autoantibody
+    aliases:
+      - MOG-IgG
+      - MOG IgG
+      - anti-MOG
+      - anti-MOG antibody
+      - anti-MOG IgG
+      - myelin oligodendrocyte glycoprotein antibody
+      - myelin oligodendrocyte glycoprotein IgG
+      - MOG-Ab
+
+  # --- Diseases ---
+  MS:
+    type: Disease
+    preferred_name: Multiple sclerosis
+    aliases:
+      - MS
+      - multiple sclerosis
+      - relapsing-remitting multiple sclerosis
+      - RRMS
+      - secondary progressive multiple sclerosis
+      - SPMS
+      - primary progressive multiple sclerosis
+      - PPMS
+      - progressive MS
+      - relapsing MS
+
+  NMOSD:
+    type: Disease
+    preferred_name: Neuromyelitis optica spectrum disorder
+    aliases:
+      - NMOSD
+      - NMO
+      - neuromyelitis optica
+      - neuromyelitis optica spectrum disorder
+      - neuromyelitis optica spectrum disorders
+      - Devic's disease
+      - Devic disease
+
+  MOGAD:
+    type: Disease
+    preferred_name: MOG antibody-associated disease
+    aliases:
+      - MOGAD
+      - MOG-antibody-associated disease
+      - MOG antibody-associated disease
+      - myelin oligodendrocyte glycoprotein antibody-associated disease
+      - MOG-associated disease
+
+  # --- Treatments ---
+  rituximab:
+    type: Treatment
+    preferred_name: Rituximab
+    aliases:
+      - rituximab
+      - RTX
+      - Rituxan
+      - MabThera
+
+  tocilizumab:
+    type: Treatment
+    preferred_name: Tocilizumab
+    aliases:
+      - tocilizumab
+      - TCZ
+      - Actemra
+      - RoActemra
+
+  satralizumab:
+    type: Treatment
+    preferred_name: Satralizumab
+    aliases:
+      - satralizumab
+      - Enspryng
+      - SA237
+
+  interferon beta:
+    type: Treatment
+    preferred_name: Interferon beta
+    aliases:
+      - interferon beta
+      - interferon-beta
+      - IFN-beta
+      - IFN-β
+      - IFNbeta
+      - IFNβ
+      - interferon beta-1a
+      - interferon beta-1b
+      - IFN-beta-1a
+      - IFN-beta-1b
+
+  natalizumab:
+    type: Treatment
+    preferred_name: Natalizumab
+    aliases:
+      - natalizumab
+      - NTZ
+      - Tysabri
+
+  ocrelizumab:
+    type: Treatment
+    preferred_name: Ocrelizumab
+    aliases:
+      - ocrelizumab
+      - OCR
+      - Ocrevus
+
+  # --- Cell Types ---
+  B cells:
+    type: CellType
+    preferred_name: B lymphocytes
+    aliases:
+      - B cells
+      - B-cells
+      - B cell
+      - B lymphocytes
+      - B-lymphocytes
+      - CD19+ B cells
+      - CD20+ B cells
+
+  T cells:
+    type: CellType
+    preferred_name: T lymphocytes
+    aliases:
+      - T cells
+      - T-cells
+      - T cell
+      - T lymphocytes
+      - T-lymphocytes
+      - CD4+ T cells
+      - CD8+ T cells
+
+  Th17 cells:
+    type: CellType
+    preferred_name: T helper 17 cells
+    aliases:
+      - Th17 cells
+      - Th17
+      - T helper 17 cells
+      - Th17 lymphocytes
+
+  astrocytes:
+    type: CellType
+    preferred_name: Astrocytes
+    aliases:
+      - astrocytes
+      - astrocyte
+      - reactive astrocytes
+
+  microglia:
+    type: CellType
+    preferred_name: Microglia
+    aliases:
+      - microglia
+      - microglial cells
+
+  monocytes:
+    type: CellType
+    preferred_name: Monocytes
+    aliases:
+      - monocytes
+      - monocyte
+      - peripheral monocytes
+
+  PBMC:
+    type: CellType
+    preferred_name: Peripheral blood mononuclear cells
+    aliases:
+      - PBMC
+      - PBMCs
+      - peripheral blood mononuclear cells
