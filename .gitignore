@@ -1,8 +1,8 @@
 .env
 corpus.db
-runs/*.jsonl
-runs/**/*.jsonl
+runs/
+results/
+.venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.venv/

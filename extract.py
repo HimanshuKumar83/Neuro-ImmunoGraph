@@ -5,9 +5,22 @@
 Raw model output is always saved. Providers: groq, gemini (set GROQ_API_KEY / GEMINI_API_KEY).
 You must pass --model explicitly so the exact model ID is recorded with every result."""
 import argparse, datetime as dt, json, os, re, sqlite3, sys, time
+from pathlib import Path
 import requests
 from pydantic import ValidationError
 from schema import Assertion
+
+
+def _load_dotenv(path: str = ".env") -> None:
+    p = Path(path)
+    if not p.exists():
+        return
+    for line in p.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#") or "=" not in s:
+            continue
+        k, v = s.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 SCHEMA_PROMPT = """You extract findings from ONE PubMed abstract about neuroimmunology biomarkers.
 Return ONLY a JSON object: {"assertions": [ ... ]}. Each assertion has exactly these fields:
@@ -79,9 +92,10 @@ def parse_schema_mode(raw, abstract):
     return valid, errors
 
 def main():
+    _load_dotenv()
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default="corpus.db")
-    ap.add_argument("--split", choices=["dev", "test"], required=True)
+    ap.add_argument("--split", choices=["dev", "test", "all"], required=True)
     ap.add_argument("--mode", choices=["schema", "freetext"], required=True)
     ap.add_argument("--provider", choices=["groq", "gemini"], required=True)
     ap.add_argument("--model", required=True)
@@ -90,10 +104,10 @@ def main():
     ap.add_argument("--allow-test", action="store_true")
     a = ap.parse_args()
 
-    if a.split == "test":
+    if a.split in ("test", "all"):
         gold = "gold_assertions.csv"
         if not a.allow_test or not os.path.exists(gold) or sum(1 for _ in open(gold, encoding="utf-8")) < 2:
-            raise SystemExit("Refusing to run on TEST: finish gold annotation first, then pass --allow-test. "
+            raise SystemExit("Refusing to run on TEST/ALL: finish gold annotation first, then pass --allow-test. "
                              "Run the test set ONCE per configuration, after prompts are frozen.")
     key = os.environ.get("GROQ_API_KEY" if a.provider == "groq" else "GEMINI_API_KEY")
     if not key: raise SystemExit("Set the API key environment variable first.")
@@ -103,8 +117,11 @@ def main():
     if os.path.exists(out):
         done = {json.loads(l)["pmid"] for l in open(out, encoding="utf-8")}
     con = sqlite3.connect(a.db)
-    rows = con.execute("SELECT pmid, title, abstract_text FROM raw_abstracts WHERE split=? ORDER BY pmid",
-                       (a.split,)).fetchall()
+    if a.split == "all":
+        rows = con.execute("SELECT pmid, title, abstract_text FROM raw_abstracts ORDER BY pmid").fetchall()
+    else:
+        rows = con.execute("SELECT pmid, title, abstract_text FROM raw_abstracts WHERE split=? ORDER BY pmid",
+                           (a.split,)).fetchall()
     system = SCHEMA_PROMPT if a.mode == "schema" else FREETEXT_PROMPT
     with open(out, "a", encoding="utf-8") as f:
         for pmid, title, abstract in rows:

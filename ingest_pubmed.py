@@ -14,12 +14,26 @@ Usage:
 """
 import argparse
 import datetime as dt
+import os
 import sqlite3
 import sys
 import time
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import requests
+
+
+def _load_dotenv(path: str = ".env") -> None:
+    p = Path(path)
+    if not p.exists():
+        return
+    for line in p.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#") or "=" not in s:
+            continue
+        k, v = s.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
@@ -167,9 +181,10 @@ def parse_articles(xml_text):
 
 
 def main():
+    _load_dotenv()
     ap = argparse.ArgumentParser()
     ap.add_argument("--email", required=True, help="required by NCBI usage policy")
-    ap.add_argument("--api-key", default=None)
+    ap.add_argument("--api-key", default=os.environ.get("NCBI_API_KEY"))
     ap.add_argument("--query", default=DEFAULT_QUERY)
     ap.add_argument("--mindate", default="2010/01/01")
     ap.add_argument("--maxdate", default=dt.date.today().strftime("%Y/%m/%d"))
