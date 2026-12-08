@@ -395,6 +395,42 @@ def paired_bootstrap_f1_diff(
     }
 
 
+def _evaluate_level_change_in_only(
+    pmids: list[str],
+    gold_by_pmid: dict[str, list[NormalizedAssertion]],
+    pred_by_pmid: dict[str, list[NormalizedAssertion]],
+    levels: dict[str, Callable[[NormalizedAssertion, NormalizedAssertion], bool]],
+    bootstrap_n: int = 1000,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Secondary score restricted to ``LEVEL_CHANGE_IN`` gold and predicted assertions.
+
+    Provides a fair comparison with the rule-based baseline, which only emits
+    ``LEVEL_CHANGE_IN``.
+    """
+    gold_lc = {
+        pmid: [a for a in gold_by_pmid.get(pmid, []) if a.predicate.upper() == "LEVEL_CHANGE_IN"]
+        for pmid in pmids
+    }
+    pred_lc = {
+        pmid: [a for a in pred_by_pmid.get(pmid, []) if a.predicate.upper() == "LEVEL_CHANGE_IN"]
+        for pmid in pmids
+    }
+    out: dict[str, Any] = {
+        "n_gold_assertions": sum(len(v) for v in gold_lc.values()),
+        "n_pred_assertions": sum(len(v) for v in pred_lc.values()),
+    }
+    for lvl_name, matcher in levels.items():
+        counts = _per_abstract_counts(pmids, gold_lc, pred_lc, matcher)
+        tp = sum(c[0] for c in counts)
+        fp = sum(c[1] for c in counts)
+        fn = sum(c[2] for c in counts)
+        prf = compute_prf(tp, fp, fn)
+        cis = bootstrap_prf_ci(counts, bootstrap_n=bootstrap_n, seed=seed)
+        out[lvl_name] = {**prf, "ci_95": cis}
+    return out
+
+
 def evaluate_system(
     gold_by_pmid: dict[str, list[NormalizedAssertion]],
     pred_by_pmid: dict[str, list[NormalizedAssertion]],
@@ -530,6 +566,9 @@ def evaluate_system(
         "n_gold_assertions": len(all_gold),
         "n_pred_assertions": len(all_pred),
         "levels": level_results,
+        "levels_level_change_in_only": _evaluate_level_change_in_only(
+            pmids, gold_by_pmid, pred_by_pmid, levels, bootstrap_n=bootstrap_n, seed=seed
+        ),
         "normalization": {
             "position_paired_count": pos_pairs,
             "position_pair_accuracy": round(norm_acc, 6),

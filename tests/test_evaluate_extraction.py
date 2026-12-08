@@ -62,6 +62,8 @@ def test_evaluate_synthetic_levels_none_one_to_one_and_overclaiming() -> None:
     assert report["evidence_verbatim_rate"] == 0.6  # 3 true out of 5 predictions
     assert report["schema_rejection_rate"] == pytest.approx(1 / 6, abs=1e-6)  # 1 error, 5 valid
     assert any(r["error_type"] == "qualifier_mismatch" for r in error_rows)
+    assert "levels_level_change_in_only" in report
+    assert report["levels_level_change_in_only"]["L2"]["tp"] == 1
 
 
 def test_bootstrap_reproducibility() -> None:
