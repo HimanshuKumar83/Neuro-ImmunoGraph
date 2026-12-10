@@ -25,3 +25,9 @@ All changes are developed on `dev` outputs (5 abstracts) and synthetic fixtures 
 - **`src/normalize.py` & `src/evaluate_extraction.py`**:
   - Added NFKD diacritic folding to `canonicalize_surface` and implemented a surface-canonical fallback in `evaluate_extraction.py` when **both** gold and predicted names fail alias lookup (e.g. `"Behçet's disease"` vs `"Behcet disease"`), reporting `l1_surface_fallback_matches` and `l2_surface_fallback_matches`. *Reason:* Unnormalized out-of-dictionary disease/analyte variants with minor spelling/diacritic differences previously failed to match (`None != None`).
 
+## 2026-12-10 (Phase 7 — Multi-Hop Graph QA, Passage-RAG Baseline & QA Evaluation)
+- **`src/qa/` (`question_processor.py`, `cypher_templates.py`, `nl_to_cypher.py`, `multihop_engine.py`, `path_explainer.py`, `evidence_aggregator.py`, `answer_generator.py`, `response_models.py`, `rag_retriever.py`, `vector_rag.py`, `evaluate_qa.py`)**:
+  - Implemented end-to-end schema-constrained Multi-Hop Graph QA routed strictly through the frozen 3-layer `src/cypher_guard.py`, with deterministic entity resolution, `assertion_id` deduplication, `src/conflicts.py` conflict grouping, path explanation, and strict PMID citation validation.
+  - Implemented independent Passage-RAG baseline (`tfidf_cosine` + optional `sentence-transformers`/`faiss`) over `corpus.db` and `results/qa_evaluation/` reporting. *Reason:* Complete Phase 7 multi-hop QA and baseline comparison without modifying frozen guard or schema modules.
+
+

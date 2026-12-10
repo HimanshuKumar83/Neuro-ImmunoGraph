@@ -350,6 +350,17 @@ def build_results(results_dir: str | Path = "results", package_paper: bool = Tru
     if not has_any_input:
         raise SystemExit(f"No recognized result files found in {rdir}. Missing: {missing}")
 
+    # 6. Optional Phase 7 QA evaluation summary
+    qa_json = rdir / "qa_evaluation" / "qa_results.json"
+    if qa_json.exists():
+        qdata = json.loads(qa_json.read_text(encoding="utf-8"))
+        summary_rows.append([
+            "QA System (Phase 7)",
+            f"Graph QA vs RAG ({qdata.get('rag_backend', 'unknown')})",
+            f"{qdata['n_questions']} questions; neo4j_connected={qdata['neo4j_connected']}; rag_cite_valid={qdata['rag_citation_valid_rate']}",
+            "results/qa_evaluation/qa_results.json",
+        ])
+
     p_csv, p_md = _write_table(
         tables_dir,
         "paper_summary",

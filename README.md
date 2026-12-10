@@ -42,8 +42,20 @@ PubMed E-utilities (ingest_pubmed.py)
 - **Implemented but not fully evaluated:**
   - Gold-standard extraction accuracy (`gold_assertions.csv` currently has 0 annotated rows; `data/aliases.yaml` is `status: DRAFT`).
   - Real-corpus conflict prevalence (`RQ2`) and human conflict review (`conflict_review.csv`).
-- **Planned or not implemented (P2):**
-  - Vector RAG baseline (`vector_rag.py`), NL-to-Cypher QA pipeline (`nl2cypher.py`, `run_qa.py`, `score_qa.py`).
+- **Planned or not implemented (Optional / Future):**
+  - FastAPI web service and interactive frontend dashboard (CLI + Python APIs are provided).
+
+### Phase 7 Multi-Hop QA & RAG Commands
+```powershell
+# 1. Run Multi-Hop Graph QA (requires Neo4j running via `docker compose up -d`)
+.\.venv\Scripts\python.exe -m src.qa.multihop_engine --question "Which biomarkers are shared between multiple sclerosis and NMOSD?"
+
+# 2. Run Plain Passage-RAG Baseline over corpus.db (independent of Neo4j)
+.\.venv\Scripts\python.exe -m src.qa.vector_rag --question "Which biomarkers are associated with multiple sclerosis?" --db corpus.db --top-k 5
+
+# 3. Run QA Evaluation Suite (generates results/qa_evaluation/)
+.\.venv\Scripts\python.exe -m src.qa.evaluate_qa --db corpus.db --out-dir results/qa_evaluation
+```
 
 ---
 

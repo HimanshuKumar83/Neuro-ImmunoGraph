@@ -19,7 +19,8 @@
 | Neo4j Graph Loader (`graph_loader.py`) | `IMPLEMENTED_AND_TESTED` | Verified idempotency & provenance on live Neo4j (`2026-12-08`) |
 | 3-Layer Cypher Guard & Safety Eval (`cypher_guard.py`, `safety_eval.py`) | `IMPLEMENTED_AND_TESTED` | 42/42 dev + 20/20 held-out blocked in `full_layered` (`2026-12-08`); 40/42 + 20/20 in `static_only` (`2026-12-09`) |
 | Deterministic Results Generator (`make_results.py`) | `IMPLEMENTED_AND_TESTED` | Unit-tested & generated `results/tables/`, `results/figures/`, `results/paper_evidence/` |
-| P2 QA Pipeline (Vector RAG, NL2Cypher) | `NOT_IMPLEMENTED` | Deferred per P0/P1 deadline priority |
+| Phase 7 Multi-Hop Graph QA (`src/qa/*`) | `IMPLEMENTED_AND_TESTED` | 12 unit/integration tests; 1/2/3-hop, shared-entity, conflict, context-qualified, citation validator |
+| Phase 7 Passage-RAG Baseline (`src/qa/vector_rag.py`) | `IMPLEMENTED_AND_TESTED` | Executed on `corpus.db` (`tfidf_cosine` backend; `sentence-transformers`/`faiss-cpu` not installed) |
 
 ---
 
